@@ -10,7 +10,7 @@ class ReviewSerializer(serializers.ModelSerializer):
 
 
 class CategorySerializer(serializers.ModelSerializer):
-    products_count = serializers.SerializerMethodField()
+    products_count = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Category
@@ -26,7 +26,6 @@ class ProductSerializer(serializers.ModelSerializer):
         fields = ['id', 'title', 'description', 'price', 'category']
 
 
-# Отдельный сериализатор для списка товаров с отзывами итд
 class ProductReviewsSerializer(serializers.ModelSerializer):
     reviews = ReviewSerializer(many=True, read_only=True)
     rating = serializers.SerializerMethodField()
