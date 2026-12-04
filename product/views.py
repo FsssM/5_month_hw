@@ -4,13 +4,16 @@ from rest_framework import status
 from .models import Category, Product, Review
 from .serializers import (
     CategorySerializer,
+    CategoryValidateSerializer,
     ProductSerializer,
     ProductReviewsSerializer,
+    ProductValidateSerializer,
     ReviewSerializer,
+    ReviewValidateSerializer,
 )
 
 
-# === категории ===
+# === КАТЕГОРИИ ===
 @api_view(['GET', 'POST'])
 def category_list_api_view(request):
     if request.method == 'GET':
@@ -19,10 +22,13 @@ def category_list_api_view(request):
         return Response(data=data, status=status.HTTP_200_OK)
 
     elif request.method == 'POST':
-        serializer = CategorySerializer(data=request.data)
+        serializer = CategoryValidateSerializer(data=request.data)
         if not serializer.is_valid():
-            return Response(data=serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        category = serializer.save()
+            return Response(data={'errors': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
+
+        category = Category.objects.create(
+            name=serializer.validated_data.get('name')
+        )
         return Response(data=CategorySerializer(category).data, status=status.HTTP_201_CREATED)
 
 
@@ -38,10 +44,12 @@ def category_detail_api_view(request, id):
         return Response(data=data, status=status.HTTP_200_OK)
 
     elif request.method == 'PUT':
-        serializer = CategorySerializer(instance=category, data=request.data)
+        serializer = CategoryValidateSerializer(data=request.data)
         if not serializer.is_valid():
-            return Response(data=serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        category = serializer.save()
+            return Response(data={'errors': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
+
+        category.name = serializer.validated_data.get('name')
+        category.save()
         return Response(data=CategorySerializer(category).data, status=status.HTTP_200_OK)
 
     elif request.method == 'DELETE':
@@ -49,7 +57,7 @@ def category_detail_api_view(request, id):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-# === товары ===
+# === ТОВАРЫ ===
 @api_view(['GET', 'POST'])
 def product_list_api_view(request):
     if request.method == 'GET':
@@ -58,10 +66,16 @@ def product_list_api_view(request):
         return Response(data=data, status=status.HTTP_200_OK)
 
     elif request.method == 'POST':
-        serializer = ProductSerializer(data=request.data)
+        serializer = ProductValidateSerializer(data=request.data)
         if not serializer.is_valid():
-            return Response(data=serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        product = serializer.save()
+            return Response(data={'errors': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
+
+        product = Product.objects.create(
+            title=serializer.validated_data.get('title'),
+            description=serializer.validated_data.get('description'),
+            price=serializer.validated_data.get('price'),
+            category_id=serializer.validated_data.get('category_id'),
+        )
         return Response(data=ProductSerializer(product).data, status=status.HTTP_201_CREATED)
 
 
@@ -77,10 +91,15 @@ def product_detail_api_view(request, id):
         return Response(data=data, status=status.HTTP_200_OK)
 
     elif request.method == 'PUT':
-        serializer = ProductSerializer(instance=product, data=request.data)
+        serializer = ProductValidateSerializer(data=request.data)
         if not serializer.is_valid():
-            return Response(data=serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        product = serializer.save()
+            return Response(data={'errors': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
+
+        product.title = serializer.validated_data.get('title')
+        product.description = serializer.validated_data.get('description')
+        product.price = serializer.validated_data.get('price')
+        product.category_id = serializer.validated_data.get('category_id')
+        product.save()
         return Response(data=ProductSerializer(product).data, status=status.HTTP_200_OK)
 
     elif request.method == 'DELETE':
@@ -95,7 +114,7 @@ def product_reviews_list_api_view(request):
     return Response(data=data, status=status.HTTP_200_OK)
 
 
-# === отзывы ===
+# === ОТЗЫВЫ ===
 @api_view(['GET', 'POST'])
 def review_list_api_view(request):
     if request.method == 'GET':
@@ -104,10 +123,15 @@ def review_list_api_view(request):
         return Response(data=data, status=status.HTTP_200_OK)
 
     elif request.method == 'POST':
-        serializer = ReviewSerializer(data=request.data)
+        serializer = ReviewValidateSerializer(data=request.data)
         if not serializer.is_valid():
-            return Response(data=serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        review = serializer.save()
+            return Response(data={'errors': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
+
+        review = Review.objects.create(
+            text=serializer.validated_data.get('text'),
+            stars=serializer.validated_data.get('stars'),
+            product_id=serializer.validated_data.get('product_id'),
+        )
         return Response(data=ReviewSerializer(review).data, status=status.HTTP_201_CREATED)
 
 
@@ -123,10 +147,14 @@ def review_detail_api_view(request, id):
         return Response(data=data, status=status.HTTP_200_OK)
 
     elif request.method == 'PUT':
-        serializer = ReviewSerializer(instance=review, data=request.data)
+        serializer = ReviewValidateSerializer(data=request.data)
         if not serializer.is_valid():
-            return Response(data=serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        review = serializer.save()
+            return Response(data={'errors': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
+
+        review.text = serializer.validated_data.get('text')
+        review.stars = serializer.validated_data.get('stars')
+        review.product_id = serializer.validated_data.get('product_id')
+        review.save()
         return Response(data=ReviewSerializer(review).data, status=status.HTTP_200_OK)
 
     elif request.method == 'DELETE':
