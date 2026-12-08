@@ -16,15 +16,21 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from product import views
+from product import views as product_views
+from users import views as user_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/v1/categories/', views.category_list_api_view),
-    path('api/v1/categories/<int:id>/', views.category_detail_api_view),
-    path('api/v1/products/', views.product_list_api_view),
-    path('api/v1/products/reviews/', views.product_reviews_list_api_view),
-    path('api/v1/products/<int:id>/', views.product_detail_api_view),
-    path('api/v1/reviews/', views.review_list_api_view),
-    path('api/v1/reviews/<int:id>/', views.review_detail_api_view),
+
+    path('api/v1/categories/', product_views.category_list_api_view),
+    path('api/v1/categories/<int:id>/', product_views.category_detail_api_view),
+    path('api/v1/products/', product_views.product_list_api_view),
+    path('api/v1/products/reviews/', product_views.product_reviews_list_api_view),
+    path('api/v1/products/<int:id>/', product_views.product_detail_api_view),
+    path('api/v1/reviews/', product_views.review_list_api_view),
+    path('api/v1/reviews/<int:id>/', product_views.review_detail_api_view),
+
+    path('api/v1/users/registration/', user_views.registration_api_view),
+    path('api/v1/users/confirm/', user_views.confirm_user_api_view),
+    path('api/v1/users/authorization/', user_views.authorization_api_view),
 ]
