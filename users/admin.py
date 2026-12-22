@@ -1,4 +1,5 @@
 from django.contrib import admin
-from .models import ConfirmCode
+from .models import ConfirmCode, CustomUser
 
+admin.site.register(CustomUser)
 admin.site.register(ConfirmCode)
